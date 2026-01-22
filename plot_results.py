@@ -52,26 +52,33 @@ def plot_fig7():
     x = np.arange(len(labels))
     width = 0.25
     
-    fig, ax = plt.subplots(figsize=(15, 6))
+    fig, ax = plt.subplots(figsize=(16, 7))
     
-    rects1 = ax.bar(x - width, local_vals, width, label='Local ML-based SA Methods (Client)')
-    rects2 = ax.bar(x, global_vals, width, label='Global FL-based SA Method without DP (Server)')
-    rects3 = ax.bar(x + width, sec_vals, width, label='Proposed SecFedSA Method (Server)')
+    # 使用更明显的颜色
+    rects1 = ax.bar(x - width, local_vals, width, label='Local ML-based SA Methods (Client)', 
+                    color='#3498db', alpha=0.8, edgecolor='black', linewidth=0.5)
+    rects2 = ax.bar(x, global_vals, width, label='Global FL-based SA Method without DP (Server)', 
+                    color='#2ecc71', alpha=0.8, edgecolor='black', linewidth=0.5)
+    rects3 = ax.bar(x + width, sec_vals, width, label='Proposed SecFedSA Method (Server)', 
+                    color='#e74c3c', alpha=0.8, edgecolor='black', linewidth=0.5)
     
-    ax.set_ylabel('SA accuracy (%)')
-    ax.set_title('Testing results of SA accuracy for different methods under three different cases')
+    ax.set_ylabel('SA accuracy (%)', fontsize=13, fontweight='bold')
+    ax.set_xlabel('Cases and Models', fontsize=13, fontweight='bold')
+    ax.set_title('Testing Results: SA Accuracy Comparison Across Different Methods and Cases', 
+                fontsize=14, fontweight='bold', pad=20)
     ax.set_xticks(x)
-    ax.set_xticklabels(labels)
-    ax.legend(loc='upper right')
+    ax.set_xticklabels(labels, rotation=0, fontsize=11)
+    ax.legend(loc='lower right', fontsize=11, framealpha=0.9)
     
-    # 设置 Y 轴范围以清晰显示差异 (如 Fig 7, 范围约为 95-100)
+    # 设置Y轴范围以清晰显示差异 (如 Fig 7, 范围约为 95-100)
     ax.set_ylim(94, 100)
     
     # 添加网格
-    ax.grid(axis='y', linestyle='--', alpha=0.7)
+    ax.grid(axis='y', linestyle='--', alpha=0.4)
+    ax.set_axisbelow(True)
     
     fig.tight_layout()
-    plt.savefig('Fig7_Reproduction.png')
+    plt.savefig('Fig7_Reproduction.png', dpi=300, bbox_inches='tight')
     print("图表已保存为 Fig7_Reproduction.png")
 
 if __name__ == "__main__":

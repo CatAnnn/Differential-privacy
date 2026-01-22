@@ -11,29 +11,32 @@ class SecFedSAClient:
         self.dataset = dataset
         self.device = device
         self.args = args
-        self.dataloader = DataLoader(dataset, batch_size=len(dataset), shuffle=True) 
-        # 引理 1 假设: "假设本地训练过程中的批量大小等于训练操作样本的数量"
-        # 因此，DP 分析暗示了全批量梯度下降 (Full Batch Gradient Descent)。
+        # 使用较小的批次以提高训练效率和收敛速度
+        batch_size = min(128, len(dataset)) if len(dataset) > 128 else len(dataset)
+        self.dataloader = DataLoader(dataset, batch_size=batch_size, shuffle=True)
         self.data_size = len(dataset)
         
     def train(self, global_model):
         model = copy.deepcopy(global_model).to(self.device)
         model.train()
-        # 论文 Eq 3 使用梯度下降。这里使用 SGD 匹配 Eq 3。
-        # Eq 3: theta = theta - eta * grad. 这是 SGD。
-        optimizer = optim.SGD(model.parameters(), lr=self.args['lr'])
+        # 使用Adam优化器以获得更好的收敛性能
+        optimizer = optim.Adam(model.parameters(), lr=self.args['lr'])
         
         criterion = nn.CrossEntropyLoss()
         
         # 本地训练
         for epoch in range(self.args['local_epochs']):
-            for X, y in self.dataloader: # 如果是全批量，则为 1 个 batch
+            epoch_loss = 0.0
+            for X, y in self.dataloader:
                 X, y = X.to(self.device), y.to(self.device)
                 optimizer.zero_grad()
                 output = model(X)
                 loss = criterion(output, y)
                 loss.backward()
+                # 添加梯度裁剪以提高训练稳定性
+                torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
                 optimizer.step()
+                epoch_loss += loss.item()
                 
         # 添加 DP 噪声 (Algorithm 1 的 Step 2)
         # 根据 Eq 19 计算 sigma

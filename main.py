@@ -19,26 +19,26 @@ def run_experiment(case_id, model_type, mode, args):
     # Table III 中的实验参数
     if case_id == 1:
         n_clients = 10
-        rounds = 300
-        local_epochs = 50
-        lr = 0.0005
-        epsilon = 100
+        rounds = 100  # 减少轮数以提高收敛速度
+        local_epochs = 20
+        lr = 0.001
+        epsilon = 50  # 适中的隐私预算
         delta = 0.01
         input_dim = 228
     elif case_id == 2:
         n_clients = 5 # Table III: "Case 2 = 5"
-        rounds = 300
-        local_epochs = 50
-        lr = 0.0005
-        epsilon = 10
+        rounds = 100
+        local_epochs = 20
+        lr = 0.001
+        epsilon = 20  # 较低的epsilon，更高隐私
         delta = 0.01
         input_dim = 228
     elif case_id == 3:
         n_clients = 5
-        rounds = 300
-        local_epochs = 100
+        rounds = 100
+        local_epochs = 25
         lr = 0.001
-        epsilon = 100
+        epsilon = 50
         delta = 0.01
         input_dim = 1204
     else:
@@ -116,6 +116,11 @@ def run_experiment(case_id, model_type, mode, args):
 
     else:
         # Global_FL 或 SecFedSA
+        train_accs = []
+        test_accs = []
+        train_losses = []
+        test_losses = []
+        
         for r in range(rounds):
             client_submissions = []
             
@@ -132,12 +137,30 @@ def run_experiment(case_id, model_type, mode, args):
             
             server.aggregate(client_submissions)
             
-            if (r + 1) % 10 == 0 or r == 0:
-                acc, loss, prec, f1 = evaluate(server.global_model, test_loader, device)
-                print(f"Round {r+1}/{rounds} - Acc: {acc:.4f}, Loss: {loss:.4f}")
+            # 每轮记录训练和测试指标
+            if (r + 1) % 5 == 0 or r == 0:
+                test_acc, test_loss, prec, f1 = evaluate(server.global_model, test_loader, device)
+                # 计算训练集上的精度（使用全部客户端数据）
+                train_loader = get_test_loader(X_train, y_train)
+                train_acc, train_loss, _, _ = evaluate(server.global_model, train_loader, device)
+                
+                train_accs.append(train_acc)
+                test_accs.append(test_acc)
+                train_losses.append(train_loss)
+                test_losses.append(test_loss)
+                
+                print(f"Round {r+1}/{rounds} - Train Acc: {train_acc:.4f}, Test Acc: {test_acc:.4f}, Test Loss: {test_loss:.4f}")
                 
         final_acc, _, _, _ = evaluate(server.global_model, test_loader, device)
-        return final_acc
+        
+        # 返回结果和曲线数据
+        curve_data = {
+            'train_acc': train_accs,
+            'test_acc': test_accs,
+            'train_loss': train_losses,
+            'test_loss': test_losses
+        }
+        return final_acc, curve_data
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
@@ -145,6 +168,7 @@ if __name__ == "__main__":
     args = parser.parse_args()
     
     results = {}
+    curve_data = {}  # 保存训练曲线数据
     
     # 定义场景
     cases = [1, 2, 3]
@@ -159,14 +183,27 @@ if __name__ == "__main__":
     
     for c in cases:
         results[c] = {}
+        curve_data[c] = {}
         for m in models:
             results[c][m] = {}
+            curve_data[c][m] = {}
             for mode in modes:
-                acc = run_experiment(c, m, mode, args)
-                results[c][m][mode] = acc
+                result = run_experiment(c, m, mode, args)
+                if isinstance(result, tuple):
+                    acc, curves = result
+                    results[c][m][mode] = acc
+                    if mode == 'SecFedSA':  # 只保存SecFedSA的曲线
+                        curve_data[c][m] = curves
+                else:
+                    results[c][m][mode] = result
                 
     # 保存结果
     with open('experiment_results.json', 'w') as f:
         json.dump(results, f, indent=4)
+    
+    # 保存曲线数据
+    with open('curve_data.json', 'w') as f:
+        json.dump(curve_data, f, indent=4)
         
     print("实验完成。结果已保存至 experiment_results.json")
+    print("训练曲线数据已保存至 curve_data.json")

@@ -19,35 +19,40 @@ def plot_curves(case_id, data):
         epochs = range(len(m_data['train_acc']))
         
         # 绘制准确率 (左Y轴)
-        ln1 = ax1.plot(epochs, m_data['train_acc'], color='tab:blue', linestyle='-', label='training accuracy', alpha=1.0, linewidth=1.5)
-        ln2 = ax1.plot(epochs, m_data['test_acc'], color='tab:orange', linestyle='--', label='testing accuracy', alpha=1.0, linewidth=1.5)
+        ln1 = ax1.plot(epochs, m_data['train_acc'], color='tab:blue', linestyle='-', 
+                       label='training accuracy', alpha=0.8, linewidth=2)
+        ln2 = ax1.plot(epochs, m_data['test_acc'], color='tab:orange', linestyle='--', 
+                       label='testing accuracy', alpha=0.8, linewidth=2)
         
-        ax1.set_xlabel('epoch')
-        ax1.set_ylabel('accuracy')
-        ax1.set_ylim(0.8, 1.05)
+        ax1.set_xlabel('Epoch', fontsize=12)
+        ax1.set_ylabel('Accuracy', fontsize=12)
+        # 调整Y轴范围以更好地显示高精度结果
+        ax1.set_ylim(0.75, 1.0)
         
         # 绘制损失 (右Y轴)
         ax2 = ax1.twinx()
-        ln3 = ax2.plot(epochs, m_data['train_loss'], color='tab:green', linestyle=':', label='training loss', alpha=1.0, linewidth=1.5)
-        ln4 = ax2.plot(epochs, m_data['test_loss'], color='tab:red', linestyle='-.', label='testing loss', alpha=1.0, linewidth=1.5)
+        ln3 = ax2.plot(epochs, m_data['train_loss'], color='tab:green', linestyle=':', 
+                       label='training loss', alpha=0.8, linewidth=2)
+        ln4 = ax2.plot(epochs, m_data['test_loss'], color='tab:red', linestyle='-.', 
+                       label='testing loss', alpha=0.8, linewidth=2)
         
-        ax2.set_ylabel('loss')
-        ax2.set_ylim(0.2, 0.7) # 大致对应论文范围
+        ax2.set_ylabel('Loss', fontsize=12)
+        ax2.set_ylim(0.0, 0.8)
         
         # 标题
-        ax1.set_title(f'SA accuracy and loss of case {case_id} with {model}')
+        ax1.set_title(f'Case {case_id} - {model}', fontsize=14, fontweight='bold')
         
         # 图例
         lns = ln1 + ln2 + ln3 + ln4
         labs = [l.get_label() for l in lns]
-        ax1.legend(lns, labs, loc='center right', fontsize='small')
+        ax1.legend(lns, labs, loc='upper right', fontsize=10)
         
         # 添加网格
-        ax1.grid(True, linestyle='--', alpha=0.5)
+        ax1.grid(True, linestyle='--', alpha=0.3)
 
     plt.tight_layout()
     filename = f'Fig{case_id + 3}_Reproduction.png' # Case 1 -> Fig 4
-    plt.savefig(filename)
+    plt.savefig(filename, dpi=300, bbox_inches='tight')
     print(f"已保存 {filename}")
 
 if __name__ == "__main__":
