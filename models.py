@@ -5,7 +5,7 @@ import torch.nn.functional as F
 class MLP(nn.Module):
     def __init__(self, input_dim):
         super(MLP, self).__init__()
-        # 增强网络深度和宽度以匹配文献中高精度需求
+        # 增强网络深度和宽度提高高精度
         self.fc1 = nn.Linear(input_dim, 256)
         self.bn1 = nn.BatchNorm1d(256)
         self.fc2 = nn.Linear(256, 128)
