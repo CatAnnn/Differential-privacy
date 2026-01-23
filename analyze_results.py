@@ -6,7 +6,7 @@ import os
 import numpy as np
 
 def load_paper_results():
-    """加载论文中的参考结果（Table IV）"""
+    """加载结果（Table IV）"""
     return {
         1: {  # Case 1
             'Local': {'MLP': 97.79, 'LSTM': 97.46, 'CNN': 97.45},
