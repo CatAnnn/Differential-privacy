@@ -45,6 +45,7 @@ def run_experiment(case_id, model_type, mode, args):
         raise ValueError(f"无效的 Case ID: {case_id}")
         
     # 演示/加速模式覆盖
+    # 2. 实验模式处理
     if args.demo:
         rounds = 2
         local_epochs = 1
@@ -56,6 +57,7 @@ def run_experiment(case_id, model_type, mode, args):
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     
     # 2. 模型初始化
+    # 3. 模型初始化
     if model_type == 'MLP':
         global_model = MLP(input_dim)
     elif model_type == 'CNN':
@@ -66,6 +68,7 @@ def run_experiment(case_id, model_type, mode, args):
         raise ValueError(f"无效的模型类型: {model_type}")
         
     # 3. 设置客户端和服务器
+    # 4. 设置客户端和服务器
     client_args = {
         'lr': lr,
         'local_epochs': local_epochs,
@@ -78,6 +81,7 @@ def run_experiment(case_id, model_type, mode, args):
     server = SecFedSAServer(global_model, device)
     
     # 4. 训练循环
+    # 5. 训练循环
     if mode == 'Local':
         # 独立训练每个客户端，平均性能
         accuracies = []
