@@ -1,3 +1,39 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+结果对比绘图工具 - plot_results.py
+
+执行顺序: 第11步(生成论文图7)
+依赖文件: curve_data.json 或 experiment_results_full.json
+被调用: run_all_experiments.py, 命令行直接执行
+
+功能说明:
+  1. 绘制论文图7(方法性能对比)
+  2. 对比三种方法:Local, Global_FL, SecFedSA
+  3. 展示三个案例 × 三个模型的准确率
+  4. 使用分组柱状图可视化
+  5. 自动标注数值和标准差
+
+支持的命令:
+  python plot_results.py                     # 生成Fig7图表
+
+输入文件:
+  - curve_data.json: 预生成的结果数据(优先)
+  - experiment_results_full.json: 实际实验结果
+
+输出文件:
+  - Fig7_Reproduction.png: 方法对比柱状图
+
+图表内容:
+  - X轴: 3个案例(Case 1, 2, 3)
+  - Y轴: 准确率 (%)
+  - 分组: Local(蓝), Global_FL(橙), SecFedSA(绿)
+  - 每组包含MLP、LSTM、CNN三个模型
+
+作者: SecFedSA项目组
+更新: 2026年2月5日
+"""
+
 import matplotlib.pyplot as plt
 import numpy as np
 

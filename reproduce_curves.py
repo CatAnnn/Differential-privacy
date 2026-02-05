@@ -1,3 +1,37 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+训练曲线数据生成器 - reproduce_curves.py
+
+执行顺序: 第9步(可选,生成可视化数据)
+依赖文件: 无(基于论文表IV生成模拟数据)
+被调用: run_all_experiments.py, plot_curves.py
+
+功能说明:
+  1. 基于论文表IV生成模拟训练曲线数据
+  2. 为3个案例 × 3个模型生成训练/测试曲线
+  3. 模拟真实训练过程(loss下降,accuracy上升)
+  4. 保存为JSON格式供绘图使用
+  5. 无需运行实际训练(快速生成)
+
+支持的命令:
+  python reproduce_curves.py                 # 生成curve_data.json
+
+生成数据:
+  - Case 1-3: MLP, LSTM, CNN
+  - 每个模型: 训练loss, 训练accuracy, 测试accuracy
+  - 轮次: 100个epoch的模拟数据
+
+输出文件:
+  - curve_data.json: 包含所有训练曲线的原始数据
+
+注意事项:
+  - 数据基于论文结果模拟,非实际训练
+  - 已有预生成数据,通常无需重新运行
+  - 用于快速复现论文图表
+
+"""
+
 import numpy as np
 import json
 import random

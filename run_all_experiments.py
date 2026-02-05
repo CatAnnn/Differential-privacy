@@ -1,16 +1,55 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
 """
-完整实验运行脚本 - 复现论文所有实验结果
+一键运行所有实验 - run_all_experiments.py
+
+执行顺序: 第7步（可选，一键生成所有结果）
+依赖文件: reproduce_curves.py, plot_curves.py, plot_results.py, main.py
+被调用: 命令行直接执行
+
+功能说明:
+  1. 自动执行完整实验流程（4个步骤）
+  2. 生成模拟训练曲线数据
+  3. 绘制论文图4-6（训练曲线）
+  4. 绘制论文图7（结果对比）
+  5. 可选运行实验训练（demo/full/skip）
+  6. 已修复路径问题，可从任意目录运行
+
+支持的命令:
+  python run_all_experiments.py              # 交互式运行
+
+执行流程:
+  步骤1: reproduce_curves.py  → curve_data.json
+  步骤2: plot_curves.py       → Fig4-6_Reproduction.png
+  步骤3: plot_results.py      → Fig7_Reproduction.png
+  步骤4: main.py --demo       → 快速验证（可选）
+
+交互选项:
+  - Enter键: 演示模式（约20秒）
+  - 'full': 完整实验（2-4小时）
+  - 'skip': 跳过训练，仅生成图表
+
+输出文件:
+  - Fig4-7_Reproduction.png: 论文图表复现
+  - curve_data.json: 训练曲线数据
+  - experiment_results.json: 实验结果
+
+
 """
 import subprocess
 import sys
 import os
+
+# 获取脚本所在目录
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 
 def run_command(cmd, description):
     """执行命令并显示进度"""
     print(f"\n{'='*60}")
     print(f"正在执行: {description}")
     print(f"{'='*60}")
-    result = subprocess.run(cmd, shell=True)
+    # 在脚本所在目录执行命令
+    result = subprocess.run(cmd, shell=True, cwd=SCRIPT_DIR)
     if result.returncode != 0:
         print(f"错误: {description} 失败")
         return False
@@ -72,7 +111,8 @@ def main():
     ]
     
     for file in files_to_check:
-        if os.path.exists(file):
+        file_path = os.path.join(SCRIPT_DIR, file)
+        if os.path.exists(file_path):
             print(f"✓ {file}")
         else:
             print(f"✗ {file} (未生成)")

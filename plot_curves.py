@@ -1,3 +1,38 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+训练曲线绘图工具 - plot_curves.py
+
+执行顺序: 第10步(生成论文图4-6)
+依赖文件: curve_data.json(由reproduce_curves.py生成)
+被调用: run_all_experiments.py, 命令行直接执行
+
+功能说明:
+  1. 绘制论文图4(Case 1训练曲线)
+  2. 绘制论文图5(Case 2训练曲线)
+  3. 绘制论文图6(Case 3训练曲线)
+  4. 每个图包含MLP、LSTM、CNN三个模型
+  5. 显示训练loss和测试accuracy的变化
+
+支持的命令:
+  python plot_curves.py                      # 生成Fig4-6图表
+
+输入文件:
+  - curve_data.json: 训练曲线原始数据
+
+输出文件:
+  - Fig4_Reproduction.png: Case 1训练曲线
+  - Fig5_Reproduction.png: Case 2训练曲线
+  - Fig6_Reproduction.png: Case 3训练曲线
+
+图表内容:
+  - 上半部分: 训练损失曲线
+  - 下半部分: 测试准确率曲线
+  - 三条线分别对应MLP、LSTM、CNN
+
+
+"""
+
 import json
 import matplotlib.pyplot as plt
 import numpy as np
